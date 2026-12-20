@@ -1,0 +1,27 @@
+#dinaPiping{
+ position:fixed;z-index:5;
+ top:max(10px,env(safe-area-inset-top));
+ left:max(10px,env(safe-area-inset-left));
+ min-height:44px;
+ display:flex;align-items:center;gap:8px;
+ padding:0 13px;
+ border:1px solid #ffdfa747;border-radius:24px;
+ background:#513945d9;color:#fff2da;
+ font:500 13px system-ui;cursor:pointer;
+}
+#dinaPiping:focus-visible{
+ outline:3px solid #ffe4a6;outline-offset:3px;
+}
+#dinaPiping i{
+ display:block;width:30px;height:18px;
+ border-radius:14px;background:#75656a;
+}
+#dinaPiping i:before{
+ content:"";display:block;
+ width:14px;height:14px;margin:2px;
+ border-radius:50%;background:#fff4e3;
+}
+#dinaPiping[aria-checked=true] i{background:#d69e53}
+#dinaPiping[aria-checked=true] i:before{
+ transform:translateX(12px);background:#41232a;
+}
