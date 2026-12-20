@@ -57,7 +57,7 @@ canvas:active{cursor:grabbing}
 .room{
  position:absolute;inset:0;overflow:hidden;
  z-index:-2;pointer-events:none;
- background:url(room-clean.png) center 85%/cover no-repeat;
+ background:url(room-clean.webp) center 85%/cover no-repeat;
  filter:saturate(.93) contrast(.94);
 }
 .room canvas{
@@ -109,10 +109,10 @@ body.still .glint{animation-play-state:paused}
  animation:pouchHalo 6s ease-in-out infinite;
 }
 .pouch[data-gems="full"]::after{
- background-image:url(halo-full.png);
+ background-image:url(halo-full.webp);
 }
 .pouch[data-gems="four"]::after{
- background-image:url(halo-four-stones.png);
+ background-image:url(halo-four-stones.webp);
 }
 @keyframes pouchHalo{
  0%,100%{opacity:.72}
@@ -171,7 +171,7 @@ body.still .pouch[data-gems="four"]::after{
 <button id="effects" type="button" role="switch"
  aria-checked="false">Анимации<i aria-hidden="true"></i></button>
 <div class="room" aria-hidden="true"><canvas id="weather"
- width="2048" height="1152"></canvas></div><div class="pouch"><button id="takeGem" type="button" aria-label="Достать камень из мешочка" disabled></button><img src="pouch-full.png" alt="Мешочек с камнями"></div>
+ width="2048" height="1152"></canvas></div><div class="pouch"><button id="takeGem" type="button" aria-label="Достать камень из мешочка" disabled></button><img src="pouch-full.webp" alt="Мешочек с камнями"></div>
 <script>
 (()=>{
  const wrap=document.querySelector('.pouch');
@@ -181,9 +181,9 @@ body.still .pouch[data-gems="four"]::after{
  localLight.setAttribute('aria-hidden','true');
  wrap.append(localLight);
  const facets={
-  'pouch-full.png':[[44,13],[63,17],[26,31],[48,35],[36,40]],
-  'pouch-four-stones.png':[[43,49],[50,49],[60,48]],
-  'pouch-empty.png':[]
+  'pouch-full.webp':[[44,13],[63,17],[26,31],[48,35],[36,40]],
+  'pouch-four-stones.webp':[[43,49],[50,49],[60,48]],
+  'pouch-empty.webp':[]
  };
  function update(){
   wrap.querySelectorAll('.glint').forEach(el=>el.remove());
@@ -195,7 +195,7 @@ body.still .pouch[data-gems="four"]::after{
    el.className='glint';
    el.setAttribute('aria-hidden','true');
    el.style.cssText='left:'+x+'%;top:'+y+'%;--delay:'+(-i*1.73)+'s';
-   if(name==='pouch-four-stones.png'){
+   if(name==='pouch-four-stones.webp'){
     el.style.width='3.2%';el.style.height='2.8%';
    }
    wrap.append(el);
@@ -4712,7 +4712,7 @@ function loadImage(img,url){
 }
 
 Promise.all([
- loadImage(cleanRoom,'room-clean.png'),
+ loadImage(cleanRoom,'room-clean.webp'),
  loadImage(flameAtlas,'paper-flames.png'),
  loadImage(glassAlpha,'glass-mask.png')
 ]).then(()=>{
