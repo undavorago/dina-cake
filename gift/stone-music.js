@@ -5,7 +5,7 @@
   b.id='stoneMusic'
   b.type='button'
   b.setAttribute('role','switch')
-  b.setAttribute('aria-label','Музыка камней')
+  b.setAttribute('aria-label','Музыка камней и звуки огня')
   b.style.cssText='position:fixed;left:max(10px,env(safe-area-inset-left));top:calc(max(10px,env(safe-area-inset-top)) + 52px);z-index:5;width:48px;height:48px;border:0;background:transparent;padding:0;cursor:pointer;filter:drop-shadow(0 2px 2px #30152199)'
   b.innerHTML=`<svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" fill="none" stroke="#522d2a" stroke-linecap="round" stroke-linejoin="round">
   <path d="M6 29C1 -3 47 -3 42 29" stroke="#fff0cc" stroke-width="9"/>
@@ -62,6 +62,7 @@
     wall=performance.now()
     needsGesture=false
     resume.hidden=true
+    unlock()
     mix()
   }
   function playFinal(){
@@ -128,9 +129,59 @@
     shot=null
     if(single){single.pause();URL.revokeObjectURL(single.src);single=null}
   }
+  let hearth
+  function firelight(){
+    const rate=16000, bus=ctx.createGain()
+    bus.gain.value=0
+    bus.connect(ctx.destination)
+    // Independent loop lengths keep the embers and the flame out of sync.
+    for(const seconds of [13,19]){
+      const buffer=ctx.createBuffer(1,seconds*rate,rate)
+      const x=buffer.getChannelData(0)
+      const rand=Math.random
+      if(seconds===13){
+        let low=0,air=0,rumble=0,breath=.8,target=.8
+        for(let i=0;i<x.length;i++){
+          if(i%2800===0)target=.5+rand()*.55
+          breath+=(target-breath)*.0004
+          const noise=rand()*2-1
+          air+=(noise-air)*.46
+          low+=(air-low)*.105
+          rumble+=(low-rumble)*.026
+          const edge=Math.min(1,i/480,(x.length-1-i)/480)
+          x[i]=edge*breath*((low-rumble)*.016+(air-low)*.0016)
+        }
+      }
+      for(let t=.2;t<seconds-.4;t+=.18+rand()*1.4){
+        const small=seconds===13
+        const strength=(small ? .004:.017)*(.25+.75*rand())
+        for(let j=0;j<1+rand()*3;j++){
+          const start=Math.floor((t+j*.045*rand())*rate)
+          const decay=rate*(small ? .003:.009)*(.5+rand())
+          let ember=0
+          for(let k=0;k<7*decay;k++){
+            ember+=((rand()*2-1)-ember)*(small ? .68:.4)
+            x[start+k]+=strength*ember*Math.min(1,k/8)*Math.exp(-k/decay)/(1+j)
+          }
+        }
+      }
+      const source=ctx.createBufferSource()
+      source.buffer=buffer
+      source.loop=true
+      source.connect(bus)
+      source.start()
+    }
+    return bus.gain
+  }
+  function blendFire(){
+    if(!hearth)return
+    const level=on&&!document.hidden?(n===total ? .32:1):0
+    hearth.setTargetAtTime(level,ctx.currentTime,level ? .28:.012)
+  }
   function mix(){
+    blendFire()
     b.setAttribute('aria-checked',String(on))
-    b.title=on?'Выключить музыку':'Включить музыку'
+    b.title=on?'Выключить звук':'Включить звук'
     b.firstElementChild.lastElementChild.style.display=on?'none':''
     if(!on || document.hidden) quiet()
     track.muted=!on
@@ -142,11 +193,12 @@
   }
   function unlock(){
     if(!on || document.hidden) return
-    if(n===total){playFinal();return}
+    if(n===total) playFinal()
     try {
       if(Audio){
         ctx ||= new Audio()
         if(ctx.state!=='running') ctx.resume().catch(()=>{})
+        if(!hearth){hearth=firelight();blendFire()}
       }
     } catch {}
   }
@@ -160,7 +212,7 @@
     mix()
   }
   document.addEventListener('visibilitychange',()=>{
-    if(ctx && n<total) unlock()
+    if(ctx) unlock()
     mix()
   })
   window.dinaStoneMusic=count=>{
