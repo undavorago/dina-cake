@@ -163,28 +163,33 @@ body.still .pouch[data-gems="four"]::after{
 #arrival[open]{display:grid;place-items:center}
 #arrival::backdrop{background:#512632}
 #arrival section{width:min(280px,100%)}
-#arrival svg{display:block;margin:0 auto 19px;color:#edc393}
-#arrival h1{font:normal clamp(38px,7vw,52px)/1.14 Georgia,serif;margin:0 0 35px}
-#arrival progress{
- appearance:none;display:block;width:100%;height:4px;border:none;
- border-radius:5px;background:#ffffff26;overflow:hidden;color:#ffd3a0
-}
-#arrival progress::-webkit-progress-bar{background:transparent}
-#arrival progress::-webkit-progress-value{background:#ffd3a0}
-#arrival progress::-moz-progress-bar{background:#ffd3a0}
-#arrival p{margin:12px 0 0;display:flex;justify-content:space-between;gap:8px;
- font:14px/1.5 system-ui,sans-serif;color:#f5dcc4;font-variant-numeric:tabular-nums}
+#arrival svg{display:block;margin:0 auto 14px;color:#f5d5a8}
+#arrival p{margin:0;font:16px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#arrival progress,#arrivalState:not(.error){position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#arrivalState.error{display:block}
 #arrival button{margin:16px 2px 0;border:1px solid #e8b986;border-radius:24px;
  padding:10px 14px;min-height:44px;background:#62323c;color:inherit;cursor:pointer}
 #arrival button:focus-visible{outline:2px solid #ffe7b7;outline-offset:3px}
 </style><body class="still">
-<dialog id="arrival" aria-labelledby="arrivalTitle" aria-describedby="arrivalState">
+<dialog id="arrival" aria-label="Для Дины" aria-describedby="arrivalState">
  <section>
-  <svg aria-hidden="true" viewBox="0 0 72 54" width="72" height="54" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round">
-   <path fill="#f3bc8514" d="M7 19 21 5H51L65 19 36 50Z"/>
-   <path d="M7 19H65M21 5 25 19 36 50 47 19 51 5M25 19 36 5 47 19"/>
+  <svg aria-hidden="true" viewBox="0 0 72 54" width="104" height="78" fill="none">
+   <defs>
+    <clipPath id="arrivalClip"><rect id="arrivalLevel" y="50" width="72" height="45"/></clipPath>
+    <linearGradient id="arrivalGold" x2="0" y2="1">
+     <stop stop-color="#fff3c9"/><stop offset="1" stop-color="#e69968"/>
+    </linearGradient>
+   </defs>
+   <g clip-path="url(#arrivalClip)">
+    <path fill="url(#arrivalGold)" d="M7 19 21 5H51L65 19 36 50Z"/>
+    <path fill="#fff9e4" d="M21 5H36L25 19Z"/>
+    <path fill="#eba676" d="M36 5H51L47 19Z"/>
+    <path fill="#ffcf91" d="M25 19 36 5 47 19Z"/>
+    <path fill="#eaa175" d="M7 19H25L36 50Z"/>
+    <path fill="#bd6459" d="M47 19H65L36 50Z"/>
+   </g>
+   <path stroke="currentColor" stroke-width=".95" stroke-linejoin="round" d="M7 19 21 5H51L65 19 36 50ZM7 19H65M21 5 25 19 36 50 47 19 51 5M25 19 36 5 47 19"/>
   </svg>
-  <h1 id="arrivalTitle">Для Дины</h1>
   <progress id="arrivalBar" aria-label="Подготовка сцены" value="0" max="100"></progress>
   <p role="status" aria-live="polite" aria-atomic="true"><span id="arrivalState">Готовим сцену…</span><span id="arrivalPct" aria-hidden="true">0%</span></p>
   <div id="arrivalHelp" hidden>
@@ -207,6 +212,8 @@ const arrival=(()=>{
   if(!box.open)return;
   clearTimeout(timer);
   failed=true;
+  label.classList.add('error');
+  pct.hidden=true;
   label.textContent='Не удалось открыть сцену';
   help.hidden=false;
   read.hidden=!window.dinaCards;
@@ -215,12 +222,16 @@ const arrival=(()=>{
   clearTimeout(timer);
   timer=setTimeout(fail,45000);
  }
+ function show(value){
+  bar.value=value;
+  pct.textContent=value+'%';
+  document.getElementById('arrivalLevel').setAttribute('y',50-45*value/100);
+ }
  function progress(){
   if(failed||!box.open)return;
   watch();
   const value=base*5+(count?Math.floor(30*assets/count):0);
-  bar.value=value;
-  pct.textContent=value+'%';
+  show(value);
   if(base===12)label.textContent=assets<count?'Готовим камни…':'Собираем торт…';
  }
  function mark(){base++;progress()}
@@ -265,7 +276,7 @@ const arrival=(()=>{
   render();
   await new Promise(requestAnimationFrame);
   if(failed)return;
-  bar.value=100;pct.textContent='100%';label.textContent='Готово';
+  show(100);label.textContent='Готово';
   requestAnimationFrame(close);
  }
  window.addEventListener('error',e=>{
